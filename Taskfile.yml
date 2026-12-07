@@ -39,3 +39,15 @@ tasks:
     cmds:
       - task: lint
       - task: test
+
+  demo:
+    desc: Write the demo Genesis cohort into demo/
+    cmds:
+      - uv run python scripts/demo_roster.py
+
+  hub:
+    desc: Build the Hub front end and serve it on http://127.0.0.1:8787 (demo cohort)
+    cmds:
+      - pnpm --dir hub install
+      - pnpm --dir hub build
+      - uv run progress-bot --root demo serve --start 2026-11-16
