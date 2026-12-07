@@ -181,6 +181,39 @@ PRs opened, PRs merged, and PRs reviewed come from the GitHub search API. "Revie
 
 If the endpoint can't be reached, the report is written without narratives. **The reports are sent to that endpoint**, so use a hosted one only if the Guild is fine with that provider seeing them. Mentors make the decisions; the narrative is a starting point.
 
+## Progress Hub (web app)
+
+`progress-bot serve` runs the Hub: a mentor dashboard over the same files the bot reads, with **Ask the Hub** answered by a local model through [Ollama](https://ollama.com) (MiMo by default). It is built from the *Progress Hub* boards in OSGuild Designs.
+
+| Page | What it shows |
+|---|---|
+| Cohort | This week's status for every Spartan, who needs you, and the last 8 weeks of reports |
+| Spartan | Their month file with blockers and asks highlighted, what the Hub read (with line numbers), objectives, and AI mentorship direction |
+| Mentor asks | Everyone with something under *Support Needed* or *Blockers*, or no report, with a reply you can draft |
+| Ask the Hub | A streamed chat about the cohort or one Spartan, grounded in their files |
+| Reports | The weekly and monthly summaries in `reports/`, and a button to write this week's |
+
+Status comes from the bot's flags: **stalled** = missing report, **need help** = blocked, asked for support or no plan, **on track** = everything else. They point mentors at people who may need help; they are not scores.
+
+```bash
+ollama pull mimo-v2.6                          # once
+uv run python scripts/demo_roster.py           # a 10-Spartan demo cohort in demo/
+pnpm --dir hub install && pnpm --dir hub build
+uv run progress-bot --root demo serve --start 2026-11-16
+# open http://127.0.0.1:8787
+```
+
+For real data, drop `--root demo` (it reads `contributors/`). `--start` is the Monday of Genesis week 1, which turns weeks into *Week 3: Claim*. For front-end work, run the API as above and `pnpm --dir hub dev` (http://localhost:5174, proxies `/api`).
+
+| Option / variable | Default |
+|---|---|
+| `--model` / `HUB_MODEL` | `mimo-v2.6` |
+| `--ollama` / `OLLAMA_HOST` | `http://localhost:11434` |
+| `HUB_NUM_CTX` | `16384` (Ollama's 4k default truncates a cohort's facts) |
+| `--host`, `--port` | `127.0.0.1`, `8787` |
+
+The Hub binds to localhost and sends contributor files only to the Ollama server you point it at. Ask the Hub's *Think first* toggle turns on MiMo's reasoning: slower, and it shows its working.
+
 ## Development
 
 Needs [uv](https://docs.astral.sh/uv/) and optionally [Task](https://taskfile.dev).

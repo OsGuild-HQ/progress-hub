@@ -22,3 +22,10 @@ wheels/
 
 # OS
 .DS_Store
+
+# Progress Hub front end
+hub/node_modules/
+hub/dist/
+
+# Demo cohort: regenerate with `uv run python scripts/demo_roster.py`
+demo/

@@ -371,7 +371,43 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--changed-from", help="file listing changed paths, one per line")
     p.add_argument("files", nargs="*", help="changed paths")
     p.set_defaults(func=cmd_check_ownership)
+
+    p = sub.add_parser("serve", help="run the Progress Hub web app locally", parents=[common])
+    p.add_argument("--host", default="127.0.0.1", help="address to bind (default: 127.0.0.1)")
+    p.add_argument("--port", type=int, default=8787, help="port (default: 8787)")
+    p.add_argument("--cohort", default="Genesis · Cohort 01", help="cohort name in the header")
+    p.add_argument("--start", help="Monday of pathway week 1 (YYYY-MM-DD)")
+    p.add_argument(
+        "--model", help="Ollama model for Ask the Hub (default: $HUB_MODEL or mimo-v2.6)"
+    )
+    p.add_argument("--ollama", help="Ollama URL (default: $OLLAMA_HOST or localhost:11434)")
+    p.set_defaults(func=cmd_serve)
     return parser
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    from progress_bot.server import ModelSettings, normalise_host, serve
+
+    settings = ModelSettings.from_env(os.environ)
+    if args.model or args.ollama:
+        settings = ModelSettings(
+            host=normalise_host(args.ollama) if args.ollama else settings.host,
+            model=args.model or settings.model,
+            num_ctx=settings.num_ctx,
+        )
+    start = date.fromisoformat(args.start) if args.start else None
+    if start is not None and start.weekday() != 0:
+        return _err(f"--start {start} is not a Monday")
+    today = date.fromisoformat(args.today) if args.today else None
+    return serve(
+        args.root,
+        host=args.host,
+        port=args.port,
+        cohort=args.cohort,
+        start=start,
+        today=today,
+        model=settings,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
